@@ -9,7 +9,7 @@ It is a drop-in replacement for `tui-image-editor` 3.15.x: the API, import style
 Each release attaches a package tarball. Install it with bun:
 
 ```sh
-bun add https://github.com/mtopp7/tui-image-editor/releases/download/v3.15.3/tui-image-editor-3.15.3.tgz
+bun add https://github.com/mtopp7/tui-image-editor/releases/download/v4.0.0/tui-image-editor-4.0.0.tgz
 ```
 
 ### Angular
