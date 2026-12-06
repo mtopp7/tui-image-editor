@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "noImplicitAny": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noImplicitReturns": false,
+    "noEmit": true,
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["lib/src/ts/*"],
+      "@css/*": ["lib/src/css/*"],
+      "@svg/default.svg": ["lib/src/svg/default.svg.js"],
+      "@svg/*": ["lib/src/svg/*"],
+      "fixtures/*": ["lib/tests/fixtures/*"]
+    },
+    "types": ["jest", "node", "@types/jest"]
+  },
+  "include": ["lib/src/**/*", "lib/tests/**/*"],
+  "exclude": ["node_modules", "dist", "lib/tests/types"]
+}

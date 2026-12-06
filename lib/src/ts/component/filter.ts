@@ -1,0 +1,245 @@
+import isUndefined from 'tui-code-snippet/type/isUndefined';
+import extend from 'tui-code-snippet/object/extend';
+import forEach from 'tui-code-snippet/collection/forEach';
+import * as fabric from 'fabric';
+import Component from '@/interface/component';
+import { rejectMessages, componentNames } from '@/consts';
+import Mask from '@/extension/mask';
+import Sharpen from '@/extension/sharpen';
+import Emboss from '@/extension/emboss';
+import ColorFilter from '@/extension/colorFilter';
+
+// Map of custom filter types to their class definitions
+const customFilters = {
+  Mask,
+  Sharpen,
+  Emboss,
+  ColorFilter,
+};
+
+/**
+ * Filter
+ * @class Filter
+ * @param {Graphics} graphics - Graphics instance
+ * @extends {Component}
+ * @ignore
+ */
+class Filter extends Component {
+  constructor(graphics) {
+    super(componentNames.FILTER, graphics);
+  }
+
+  /**
+   * Add filter to source image (a specific filter is added on fabric.js)
+   * @param {string} type - Filter type
+   * @param {Object} [options] - Options of filter
+   * @returns {Promise}
+   */
+  add(type, options) {
+    return new Promise((resolve, reject) => {
+      const sourceImg = this._getSourceImage();
+      const canvas = this.getCanvas();
+
+      if (!sourceImg) {
+        reject(rejectMessages.invalidParameters);
+        return;
+      }
+
+      let imgFilter = this._getFilter(sourceImg, type);
+      if (!imgFilter) {
+        imgFilter = this._createFilter(sourceImg, type, options);
+      }
+
+      if (!imgFilter) {
+        reject(rejectMessages.invalidParameters);
+      }
+
+      this._changeFilterValues(imgFilter, options);
+
+      this._apply(sourceImg, () => {
+        canvas.renderAll();
+        resolve({
+          type,
+          action: 'add',
+          options,
+        });
+      });
+    });
+  }
+
+  /**
+   * Remove filter to source image
+   * @param {string} type - Filter type
+   * @returns {Promise}
+   */
+  remove(type) {
+    return new Promise((resolve, reject) => {
+      const sourceImg = this._getSourceImage();
+      const canvas = this.getCanvas();
+      const options = this.getOptions(type);
+
+      if (!sourceImg) {
+        reject(rejectMessages.invalidParameters);
+        return;
+      }
+
+      if (!sourceImg.filters.length) {
+        reject(rejectMessages.unsupportedOperation);
+      }
+
+      this._removeFilter(sourceImg, type);
+
+      this._apply(sourceImg, () => {
+        canvas.renderAll();
+        resolve({
+          type,
+          action: 'remove',
+          options,
+        });
+      });
+    });
+  }
+
+  /**
+   * Whether this has the filter or not
+   * @param {string} type - Filter type
+   * @returns {boolean} true if it has the filter
+   */
+  hasFilter(type) {
+    return !!this._getFilter(this._getSourceImage(), type);
+  }
+
+  /**
+   * Get a filter options
+   * @param {string} type - Filter type
+   * @returns {Object} filter options or null if there is no that filter
+   */
+  getOptions(type) {
+    const sourceImg = this._getSourceImage();
+    if (!sourceImg) {
+      return null;
+    }
+    const imgFilter = this._getFilter(sourceImg, type);
+    if (!imgFilter) {
+      return null;
+    }
+
+    return extend({}, imgFilter.options);
+  }
+
+  /**
+   * Change filter values
+   * @param {Object} imgFilter object of filter
+   * @param {Object} options object
+   * @private
+   */
+  _changeFilterValues(imgFilter, options) {
+    const filterOptions = options || {};
+    forEach(filterOptions, (value, key) => {
+      if (!isUndefined(imgFilter[key])) {
+        imgFilter[key] = value;
+      }
+    });
+    forEach(imgFilter.options, (value, key) => {
+      if (!isUndefined(filterOptions[key])) {
+        imgFilter.options[key] = filterOptions[key];
+      }
+    });
+  }
+
+  async _apply(sourceImg, callback) {
+    sourceImg.filters.push();
+    await sourceImg.applyFilters();
+    callback();
+  }
+
+  /**
+   * Get source image on canvas
+   * @returns {fabric.Image} Current source image on canvas
+   * @private
+   */
+  _getSourceImage() {
+    return this.getCanvasImage();
+  }
+
+  /**
+   * Create filter instance
+   * @param {fabric.Image} sourceImg - Source image to apply filter
+   * @param {string} type - Filter type
+   * @param {Object} [options] - Options of filter
+   * @returns {Object} Fabric object of filter
+   * @private
+   */
+  _createFilter(sourceImg, type, options) {
+    let filterObj;
+
+    if (!sourceImg) {
+      return null;
+    }
+
+    // capitalize first letter for matching with fabric image filter name
+    const fabricType = this._getFabricFilterType(type);
+    // Check custom filters first, then fabric.filters
+    const ImageFilter = customFilters[fabricType] || fabric.filters[fabricType];
+    if (ImageFilter) {
+      // Ensure options is an object, as Fabric v7 filters expect valid options
+      const filterOptions = options || {};
+      filterObj = new ImageFilter(filterOptions);
+      filterObj.options = filterOptions;
+      sourceImg.filters.push(filterObj);
+    }
+
+    return filterObj;
+  }
+
+  /**
+   * Get applied filter instance
+   * @param {fabric.Image} sourceImg - Source image to apply filter
+   * @param {string} type - Filter type
+   * @returns {Object} Fabric object of filter
+   * @private
+   */
+  _getFilter(sourceImg, type) {
+    let imgFilter = null;
+
+    if (sourceImg) {
+      const fabricType = this._getFabricFilterType(type);
+      const { length } = sourceImg.filters;
+      let item, i;
+
+      for (i = 0; i < length; i += 1) {
+        item = sourceImg.filters[i];
+        if (item.type === fabricType) {
+          imgFilter = item;
+          break;
+        }
+      }
+    }
+
+    return imgFilter;
+  }
+
+  /**
+   * Remove applied filter instance
+   * @param {fabric.Image} sourceImg - Source image to apply filter
+   * @param {string} type - Filter type
+   * @private
+   */
+  _removeFilter(sourceImg, type) {
+    const fabricType = this._getFabricFilterType(type);
+    sourceImg.filters = sourceImg.filters.filter((value) => value.type !== fabricType);
+  }
+
+  /**
+   * Change filter class name to fabric's, especially capitalizing first letter
+   * @param {string} type - Filter type
+   * @example
+   * 'grayscale' -> 'Grayscale'
+   * @returns {string} Fabric filter class name
+   */
+  _getFabricFilterType(type) {
+    return type.charAt(0).toUpperCase() + type.slice(1);
+  }
+}
+
+export default Filter;

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Image Editor Bundle Test</title>
+    <link rel="stylesheet" href="dist/tui-image-editor.css">
+</head>
+<body>
+    <div id="tui-image-editor-container"></div>
+
+    <!-- Our self-contained bundle (includes Fabric v6) -->
+    <script src="dist/tui-image-editor.js"></script>
+
+    <script>
+        console.log('window.tui:', window.tui);
+        console.log('tui.ImageEditor:', window.tui?.ImageEditor);
+        console.log('typeof tui.ImageEditor:', typeof window.tui?.ImageEditor);
+
+        if (window.tui && typeof window.tui.ImageEditor === 'function') {
+            console.log('✅ ImageEditor is available and is a constructor');
+            try {
+                var imageEditor = new tui.ImageEditor('#tui-image-editor-container', {
+                    includeUI: {
+                        loadImage: {
+                            path: 'examples/img/sampleImage2.png',
+                            name: 'SampleImage',
+                        },
+                        initMenu: 'filter',
+                        menuBarPosition: 'bottom',
+                    },
+                    cssMaxWidth: 700,
+                    cssMaxHeight: 500,
+                    usageStatistics: false,
+                });
+                console.log('✅ ImageEditor initialized successfully');
+            } catch (e) {
+                console.error('❌ Error initializing ImageEditor:', e);
+            }
+        } else {
+            console.error('❌ tui.ImageEditor is not available or not a constructor');
+        }
+    </script>
+</body>
+</html>

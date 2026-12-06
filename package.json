@@ -1,0 +1,69 @@
+{
+  "name": "tui-image-editor",
+  "version": "3.15.3",
+  "description": "Community fork of TOAST UI Image Editor (nhn/tui.image-editor)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mtopp7/tui-image-editor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mtopp7/tui-image-editor/issues"
+  },
+  "homepage": "https://github.com/mtopp7/tui-image-editor#readme",
+  "main": "dist/tui-image-editor.js",
+  "module": "dist/tui-image-editor.mjs",
+  "types": "index.d.ts",
+  "style": "dist/tui-image-editor.css",
+  "files": [
+    "dist",
+    "index.d.ts",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prepare": "husky || true",
+    "build:svg-js": "node scripts/generate-svg.js",
+    "build": "bun scripts/build.ts",
+    "test": "jest --forceExit --detectOpenHandles",
+    "test:types": "tsc -p lib/tests/types",
+    "serve": "bunx http-server . -p 3000 --cors",
+    "lint": "eslint lib/src/ts --ext .ts",
+    "lint:fix": "eslint lib/src/ts --ext .ts --fix",
+    "format": "prettier --write \"lib/src/**/*.{ts,json,css,html}\"",
+    "format:check": "prettier --check \"lib/src/**/*.{ts,json,css,html}\"",
+    "tsc:check": "tsc --noEmit 2>&1 | tee all-tsc-output.txt"
+  },
+  "browserslist": [
+    "last 2 versions",
+    "not ie <= 9"
+  ],
+  "dependencies": {
+    "tui-color-picker": "^2.2.8"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/preset-env": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.5",
+    "@eslint/js": "^10.0.1",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^25.9.12",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "babel-jest": "^30.5.2",
+    "buffer": "^6.0.3",
+    "eslint": "^10.16.0",
+    "fabric": "^7.4.0",
+    "husky": "^9.1.7",
+    "jest": "^30.5.2",
+    "jest-canvas-mock": "^2.5.8",
+    "jest-environment-jsdom": "^30.5.2",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.10.2",
+    "stylus": "^0.64.0",
+    "tui-code-snippet": "^2.3.3",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "canvas": "file:./mocks/canvas"
+  }
+}

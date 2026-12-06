@@ -1,0 +1,6 @@
+{
+  "name": "canvas",
+  "version": "999.0.0",
+  "description": "canvas shim for test environments where native canvas is unavailable",
+  "main": "index.js"
+}

@@ -1,0 +1,36 @@
+echo "🔍 Running pre-push checks..."
+echo ""
+
+# Check TypeScript
+echo "📝 Checking TypeScript..."
+npm run tsc:check > /dev/null 2>&1
+if [ $? -ne 0 ]; then
+  echo "❌ TypeScript check failed"
+  exit 1
+fi
+echo "✅ TypeScript check passed"
+echo ""
+
+# Check Prettier formatting
+echo "🎨 Checking code formatting with Prettier..."
+npm run format:check > /dev/null 2>&1
+if [ $? -ne 0 ]; then
+  echo "❌ Prettier formatting check failed"
+  echo "   Run 'npm run format' to fix formatting"
+  exit 1
+fi
+echo "✅ Prettier formatting check passed"
+echo ""
+
+# Check ESLint
+echo "🔎 Checking code with ESLint..."
+npm run lint > /dev/null 2>&1
+if [ $? -ne 0 ]; then
+  echo "❌ ESLint check failed"
+  echo "   Run 'npm run lint:fix' to fix issues"
+  exit 1
+fi
+echo "✅ ESLint check passed"
+echo ""
+
+echo "✨ All pre-push checks passed! Ready to push."
