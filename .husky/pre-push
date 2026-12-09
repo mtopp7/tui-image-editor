@@ -33,4 +33,15 @@ fi
 echo "✅ ESLint check passed"
 echo ""
 
+# Check Stylelint
+echo "🎨 Checking CSS with Stylelint..."
+npm run lint:css > /dev/null 2>&1
+if [ $? -ne 0 ]; then
+  echo "❌ Stylelint check failed"
+  echo "   Run 'npm run lint:css:fix' to fix issues"
+  exit 1
+fi
+echo "✅ Stylelint check passed"
+echo ""
+
 echo "✨ All pre-push checks passed! Ready to push."

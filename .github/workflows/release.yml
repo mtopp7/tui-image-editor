@@ -26,10 +26,12 @@ jobs:
           fi
 
       - run: bun run lint
+      - run: bun run lint:css
       - run: bunx tsc --noEmit
       - run: bun run test:types
       - run: bun run test
       - run: bun run build
+      - run: bun run check:css
 
       - name: Package
         run: |

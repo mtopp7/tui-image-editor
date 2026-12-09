@@ -1,7 +1,7 @@
 // Builds dist/:
 //   tui-image-editor.js   UMD (require, AMD, or <script> setting window.tui.ImageEditor)
 //   tui-image-editor.mjs  ES module (used by bundlers such as the Angular CLI)
-//   tui-image-editor.css  styles compiled from lib/src/css
+//   tui-image-editor.css  colour picker styles + styles compiled from lib/src/css
 import { $ } from 'bun';
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -70,12 +70,18 @@ await writeJs('tui-image-editor.js', umdHeader + cjs.code.trimEnd() + umdFooter,
   mappings: `;${cjs.map.mappings}`,
 });
 
-// CSS
+// CSS: the cleaned colour picker styles come first so the editor's own rules
+// override them, then the styles compiled from Stylus. Shipping the picker
+// styles here means consumers never load tui-color-picker's own stylesheet,
+// whose IE7 hacks fail strict CSS parsers such as esbuild (Angular CLI).
+const pickerCss = await Bun.file(path.join(src, 'css/vendor/tui-color-picker.css')).text();
 const styl = path.join(src, 'css/index.styl');
-const css = stylus(await Bun.file(styl).text())
-  .set('filename', styl)
-  .set('paths', [path.dirname(styl)])
-  .render();
+const css =
+  pickerCss +
+  stylus(await Bun.file(styl).text())
+    .set('filename', styl)
+    .set('paths', [path.dirname(styl)])
+    .render();
 const cssTmp = path.join(dist, '.tui-image-editor.css');
 await Bun.write(cssTmp, css);
 const cssResult = await Bun.build({ entrypoints: [cssTmp], minify: true });
